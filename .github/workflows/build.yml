@@ -1,0 +1,97 @@
+name: Build JARVIS (Windows exe + Android APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  SRC_ZIP: https://static.teamily.ai/sites/203655e3-87b1-4d6d-b9c8-7a0adfdb58fd/documents/jarvis-project_v8/JARVIS-v6.2.zip
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download source
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri $env:SRC_ZIP -OutFile src.zip
+          Expand-Archive -Path src.zip -DestinationPath .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        working-directory: jarvis_v6
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build JARVIS.exe
+        working-directory: jarvis_v6
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name JARVIS
+          --add-data "web;web" --add-data "assets;assets" --add-data "plugins;plugins"
+          --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto
+          --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets.auto
+          --hidden-import uvicorn.lifespan.on launcher.py
+      - name: Zip Windows build
+        shell: pwsh
+        run: Compress-Archive -Path jarvis_v6/dist/JARVIS -DestinationPath JARVIS-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-windows
+          path: JARVIS-windows.zip
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download source
+        run: |
+          curl -sL -o src.zip "$SRC_ZIP"
+          unzip -q src.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build debug APK
+        working-directory: jarvis_v6/android/JarvisCompanion
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-android-apk
+          path: jarvis_v6/android/JarvisCompanion/app/build/outputs/apk/debug/*.apk
+
+  release:
+    needs: [windows, android]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: JARVIS-android-apk
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: JARVIS-windows
+          path: out
+      - name: Rename APK
+        run: |
+          cd out
+          mv *.apk JARVIS-v6.1.apk
+          ls -la
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v6.1-build-${{ github.run_number }}
+          name: JARVIS v6.1 build ${{ github.run_number }}
+          body: "Auto-built JARVIS v6.1 — Android APK + Windows exe bundle."
+          files: |
+            out/JARVIS-v6.1.apk
+            out/JARVIS-windows.zip
