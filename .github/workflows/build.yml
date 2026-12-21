@@ -22,6 +22,7 @@ jobs:
         run: |
           Invoke-WebRequest -Uri $env:SRC_ZIP -OutFile src.zip
           Expand-Archive -Path src.zip -DestinationPath .
+          Copy-Item -Recurse -Force android\* jarvis_v6\android\
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -52,6 +53,7 @@ jobs:
         run: |
           curl -sL -o src.zip "$SRC_ZIP"
           unzip -q src.zip
+          cp -r android/. jarvis_v6/android/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
