@@ -56,7 +56,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
@@ -94,4 +97,4 @@ jobs:
           body: "Auto-built JARVIS v6.1 — Android APK + Windows exe bundle."
           files: |
             out/JARVIS-v6.1.apk
-            out/JARVIS-windows.zip
+            out/JARRIS-windows.zip
