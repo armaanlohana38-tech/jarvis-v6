@@ -1,2 +1,46 @@
-cGFja2FnZSBjb20uYXJtYWFuLmphcnZpcwoKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQKaW1wb3J0IGFuZHJvaWQub3MuQnVuZGxlCmltcG9ydCBhbmRyb2lkeC5hY3Rpdml0eS5Db21wb25lbnRBY3Rpdml0eQppbXBvcnQgY29tLmpvdXJuZXlhcHBzLmJhcmNvZGVzY2FubmVyLkNhcHR1cmVBY3Rpdml0eQppbXBvcnQgY29tLmpvdXJuZXlhcHBzLmJhcmNvZGVzY2FubmVyLkRlY29yYXRlZEJhcmNvZGVWaWV3CmltcG9ydCBjb20uam91cm5leWFwcHMuYmFyY29kZXNjYW5uZXIuU2NhbkNvbnRyYWN0CmltcG9ydCBjb20uam91cm5leWFwcHMuYmFyY29kZXNjYW5uZXIuU2Nhbk9wdGlvbnMKaW1wb3J0IGFuZHJvaWR4LmFjdGl2aXR5LnJlc3VsdC5jb250cmFjdC5BY3Rpdml0eVJlc3VsdENvbnRyYWN0cwoKLyoqCiAqIFFSIHNjYW5uZXIuIFRoZSBRUiBjb250YWlucyB0aGUgZnVsbCBwYWlyaW5nIFVSTDoKICogICBodHRwOi8vPGxhcHRvcC1pcD46ODc1Ni9tb2JpbGU/dD08dG9rZW4+CiAqLwpjbGFzcyBTY2FuQWN0aXZpdHkgOiBDb21wb25lbnRBY3Rpdml0eSgpIHsKCiAgICBwcml2YXRlIHZhbCBsYXVuY2hlciA9IHJlZ2lzdGVyRm9yQWN0aXZpdHlSZXN1bHQoU2NhbkNvbnRyYWN0KCkpIHsgcmVzdWx0IC0+
-ICAgICAgICB2YWwgY29udGVudHMgPSByZXN1bHQuY29udGVudHMKICAgICAgICBpZiAoY29udGVudHMgIT0gbnVsbCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgdmFsIHUgPSBqYXZhLm5ldC5VUkkoY29udGVudHMudHJpbSgpKQogICAgICAgICAgICAgICAgdmFsIHRvayA9IHUucXVlcnkuc3BsaXQoIiYiKS5maXJzdCB7IGl0LnN0YXJ0c1dpdGgoInQ9IikgfS5zdWJzdHJpbmcoMikKICAgICAgICAgICAgICAgIHZhbCBiYXNlID0gIiR7dS5zY2hlbWV9Oi8vJHt1Lmhvc3R9OiR7dS5wb3J0fSIKICAgICAgICAgICAgICAgIEFwaS5zYXZlKHRoaXMsIGJhc2UsIHRvaykKICAgICAgICAgICAgICAgIEFwaS5yZWdpc3Rlcih0aGlzKQogICAgICAgICAgICAgICAgc2V0UmVzdWx0KFJFU1VMVF9PSykKICAgICAgICAgICAgfSBjYXRjaCAoZTogRXhjZXB0aW9uKSB7CiAgICAgICAgICAgICAgICBzZXRSZXN1bHQoUkVTVUxUX0NBTkNFTEVEKQogICAgICAgICAgICB9CiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgc2V0UmVzdWx0KFJFU1VMVF9DQU5DRUxFRCkKICAgICAgICB9CiAgICAgICAgZmluaXNoKCkKICAgIH0KCiAgICBvdmVycmlkZSBmdW4gb25DcmVhdGUoc2F2ZWRJbnN0YW5jZVN0YXRlOiBCdW5kbGU/KSB7CiAgICAgICAgc3VwZXIub25DcmVhdGUoc2F2ZWRJbnN0YW5jZVN0YXRlKQogICAgICAgIHZhbCBvcHRzID0gU2Nhbk9wdGlvbnMoKQogICAgICAgIG9wdHMuc2V0RGVzaXJlZEJhcmNvZGVGb3JtYXRzKFNjYW5PcHRpb25zLlFSX0NPREUpCiAgICAgICAgb3B0cy5zZXRQcm9tcHQoIkouQS5SLlYuSS5TLiBRUiBjb2RlIHNjYW4ga2FyZWluIikKICAgICAgICBvcHRzLnNldEJlZXBFbmFibGVkKGZhbHNlKQogICAgICAgIG9wdHMuc2V0T3JpZW50YXRpb25Mb2NrZWQodHJ1ZSkKICAgICAgICBsYXVuY2hlci5sYXVuY2gob3B0cykKICAgIH0KfQo=
+package com.armaan.jarvis
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import com.journeyapps.barcodescanner.CaptureActivity
+import com.journeyapps.barcodescanner.DecoratedBarcodeView
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import androidx.activity.result.contract.ActivityResultContracts
+
+/**
+ * QR scanner. The QR contains the full pairing URL:
+ *   http://<laptop-ip>:8756/mobile?t=<token>
+ */
+class ScanActivity : ComponentActivity() {
+
+    private val launcher = registerForActivityResult(ScanContract()) { result ->
+        val contents = result.contents
+        if (contents != null) {
+            try {
+                val u = java.net.URI(contents.trim())
+                val tok = u.query.split("&").first { it.startsWith("t=") }.substring(2)
+                val base = "${u.scheme}://${u.host}:${u.port}"
+                Api.save(this, base, tok)
+                Api.register(this)
+                setResult(RESULT_OK)
+            } catch (e: Exception) {
+                setResult(RESULT_CANCELED)
+            }
+        } else {
+            setResult(RESULT_CANCELED)
+        }
+        finish()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val opts = ScanOptions()
+        opts.setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+        opts.setPrompt("J.A.R.V.I.S. QR code scan karein")
+        opts.setBeepEnabled(false)
+        opts.setOrientationLocked(true)
+        launcher.launch(opts)
+    }
+}
