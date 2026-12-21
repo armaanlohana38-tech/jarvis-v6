@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  SRC_ZIP: https://static.teamily.ai/sites/203655e3-87b1-4d6d-b9c8-7a0adfdb58fd/documents/jarvis-project_v8/JARVIS-v6.2.zip
+  SRC_ZIP: https://static.teamily.ai/sites/203655e3-87b1-4d6d-b9c8-7a0adfdb58fd/documents/jarvis-project_v8/JARVIS-v6.2.zip?tk=c2l0ZToyMDM2NTVlMy04N2IxLTRkNmQtYjljOC03YTBhZGZkYjU4ZmQvZG9jdW1lbnRzL2phcnZpcy1wcm9qZWN0X3Y4OjE3OTc4NTIxMzc.MTRiYjI3Yjg4NGVmMjQ3NzFmYTk0NGZlMWYwZGExMzM
 
 jobs:
   windows:
